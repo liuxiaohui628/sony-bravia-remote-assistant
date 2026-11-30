@@ -222,31 +222,31 @@ adb shell getprop ro.vendor.nrdp.modelgroup
 
 **① 语音识别 HUD**（长按语音）
 
-![语音助手 HUD](docs/images/shot_hud.png)
+![语音助手 HUD](docs/images/hud-speaking.jpg)
 
 底部流体光晕 + 白色文字胶囊 + 蓝色麦克风胶囊，左右各 7 根声波柱。
 
 **② 长按倒计时**（长按电视/视频/主页）
 
-![长按倒计时](docs/images/shot_countdown.png)
+![长按倒计时](docs/images/countdown-ring.jpg)
 
 屏幕中央蓝色进度环，1~2 秒转满后执行长按动作。
 
 **③ 应用选择器**（长按电视满 2 秒）
 
-![应用选择器](docs/images/chooser.png)
+![应用选择器](docs/images/app-chooser.jpg)
 
 列出所有已安装应用，当前绑定项带 ✓ 标记。选中后立即生效，下次短按即打开该应用。
 
 **④ 二维码扫码面板**（按屏显）
 
-![扫码面板](docs/images/qr_verify.png)
+![扫码面板](docs/images/qr-panel.jpg)
 
 左下角浮窗，左侧二维码、右侧竖排「扫码输入」，与原生时间插件同步出现/消失。
 
 **⑤ 手机端远程输入页**（扫码后打开）
 
-![手机端页面](docs/images/shot_mobile.png)
+![手机端页面](docs/images/mobile-full.jpg)
 
 上方输入框（实时同步），中间触摸板，底部三大导航键。
 
