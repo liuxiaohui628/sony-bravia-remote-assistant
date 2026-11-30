@@ -55,6 +55,47 @@ footer{margin-top:56px;padding-top:24px;border-top:1px solid #1A1A1F;
     </div>
   </div>
 
+  <h2>完整功能清单</h2>
+  <p style="color:#8A8A96;font-size:13.5px;margin-bottom:6px">
+    全部能力一览。语音指令一律「松手后执行」。
+  </p>
+
+  <h3 style="font-size:14.5px;color:#E8E8EC;margin:20px 0 8px">语音指令（12 条）</h3>
+  <table>
+    <tr><th style="width:34%">说法示例</th><th>效果</th></tr>
+    <tr><td>音量调到 40 / 声音调整到四十</td><td>直接设到目标值</td></tr>
+    <tr><td>音量大一点 / 声音小两格</td><td>按格数增减</td></tr>
+    <tr><td>静音 / 别出声</td><td>静音并提示</td></tr>
+    <tr><td>取消静音 / 恢复声音</td><td>恢复原音量</td></tr>
+    <tr><td>打开影视仓 / 启动 B 站</td><td>启动对应应用</td></tr>
+    <tr><td>看个流浪地球 / 想看八仙</td><td>打开影视仓并搜索</td></tr>
+    <tr><td>返回 / 后退</td><td>执行返回</td></tr>
+    <tr><td>主页 / 桌面 / 主界面</td><td>回桌面</td></tr>
+    <tr><td>多任务 / 最近</td><td>打开最近任务</td></tr>
+    <tr><td>打开设置</td><td>跳转系统设置</td></tr>
+    <tr><td>卸载 XX / 删除 XX</td><td>跳到卸载确认页</td></tr>
+    <tr><td>投屏 / 屏幕镜像</td><td>打开 Miracast 接收端</td></tr>
+  </table>
+
+  <h3 style="font-size:14.5px;color:#E8E8EC;margin:24px 0 8px">遥控器按键（5 个）</h3>
+  <table>
+    <tr><th style="width:20%">按键</th><th style="width:26%">短按</th><th>长按 2 秒</th></tr>
+    <tr><td>① 语音</td><td>—</td><td>按住说话，松手执行</td></tr>
+    <tr><td>② 电视</td><td>打开绑定应用</td><td>倒计时 → 选择器</td></tr>
+    <tr><td>③ 视频</td><td>打开绑定应用</td><td>倒计时 → 选择器</td></tr>
+    <tr><td>④ 屏显</td><td>二维码面板</td><td>—</td></tr>
+    <tr><td>⑤ 主页</td><td>回桌面</td><td>倒计时 → 一键加速</td></tr>
+  </table>
+
+  <h3 style="font-size:14.5px;color:#E8E8EC;margin:24px 0 8px">手机网页（4 项）</h3>
+  <table>
+    <tr><th style="width:26%">能力</th><th>说明</th></tr>
+    <tr><td>实时输入</td><td>边打边同步，无需点发送</td></tr>
+    <tr><td>触摸板</td><td>单指移动光标，双指滚动（1:1 像素）</td></tr>
+    <tr><td>音量按钮</td><td>长按连发，120ms 一格</td></tr>
+    <tr><td>导航三键</td><td>返回 / 主页 / 多任务</td></tr>
+  </table>
+
   <h2>设备实物与价格</h2>
   <p style="color:#8A8A96;font-size:13.5px;margin-bottom:14px">
     这台机器实际长什么样，遥控器是哪一支，大概什么价位——一次说清楚。
@@ -218,19 +259,22 @@ footer{margin-top:56px;padding-top:24px;border-top:1px solid #1A1A1F;
     <div class="cap">② 语音说「打开影视仓」— HUD 保留到应用真的出现才收起</div>
   </div>
 
-  <div style="border:1px dashed #34343F;border-radius:14px;padding:52px 20px;
-    text-align:center;margin:14px 0;background:#0D0D11">
-    <div style="font-size:15px;color:#A0A0AC;font-weight:500">④ 屏显键 · 点按</div>
-    <div style="font-size:12.5px;color:#5C5C66;margin-top:7px">二维码面板滑入，与原生时间插件同步（2 秒后自动收起）</div>
-    <div style="font-size:11px;color:#3F3F48;margin-top:10px;letter-spacing:1px">截图待补充</div>
+  <div class="shot">
+    <img src="docs/images/qr-panel.jpg" alt="④ 屏显键 · 点按 — 左下角弹出二维码，手机扫码即可远程输入">
+    <div class="cap">④ 屏显键 · 点按 — 左下角弹出二维码，手机扫码即可远程输入</div>
   </div>
 
-  <div style="border:1px dashed #34343F;border-radius:14px;padding:52px 20px;
-    text-align:center;margin:14px 0;background:#0D0D11">
-    <div style="font-size:15px;color:#A0A0AC;font-weight:500">⑤ 主页键 · 长按 2 秒</div>
-    <div style="font-size:12.5px;color:#5C5C66;margin-top:7px">清理后台完成，显示「已清理 N 个应用 · 可用内存 XXX MB」+ 彩带</div>
-    <div style="font-size:11px;color:#3F3F48;margin-top:10px;letter-spacing:1px">截图待补充</div>
+
+  <div class="shot">
+    <img src="docs/images/countdown-ring.jpg" alt="⑤ 长按任意功能键 — 屏幕中央蓝色进度环，2 秒后触发（松手可取消）">
+    <div class="cap">⑤ 长按任意功能键 — 屏幕中央蓝色进度环，2 秒后触发（松手可取消）</div>
   </div>
+
+  <div class="shot">
+    <img src="docs/images/app-chooser.jpg" alt="⑤ 长按电视键 2 秒 — 应用选择器，同键长按可随时回来修改，返回键取消">
+    <div class="cap">⑤ 长按电视键 2 秒 — 应用选择器，同键长按可随时回来修改，返回键取消</div>
+  </div>
+
 
   <div class="shot">
     <img src="docs/images/mobile-full.jpg" alt="⑥ 手机端 — 输入框 + 触摸板 + 音量按钮（长按连发）+ 导航键">
