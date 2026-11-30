@@ -116,6 +116,61 @@ footer{margin-top:56px;padding-top:24px;border-top:1px solid #1A1A1F;
       <p>从「只能搜影视」升级为「通用转写 + 指令执行」，有输入框自动填字，没输入框才当指令。</p></div>
   </div>
 
+  <h2>语音直达影视仓</h2>
+  <p style="color:#8A8A96;font-size:13.5px;margin-bottom:6px">
+    整个项目里最好用的一个功能：说一句话，直接到播放列表，中间不用点任何一下。
+  </p>
+
+  <div style="background:#0E1620;border:1px solid #1E3A55;border-radius:14px;padding:20px 22px;margin:16px 0">
+    <div style="font-size:13px;color:#5FA8E8;letter-spacing:1.5px;margin-bottom:14px">一句话的旅程</div>
+    <div style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12.5px;line-height:2.1;color:#C8D4E0">
+      <div>你说：<span style="color:#7EC8FF">「看个流浪地球」</span></div>
+      <div style="color:#3F6A8F">  ↓</div>
+      <div>① 按住语音键 → 识别出文本</div>
+      <div style="color:#3F6A8F">  ↓</div>
+      <div>② 松手 → 命中前缀「看个」→ 提取关键词<span style="color:#7EC8FF">「流浪地球」</span></div>
+      <div style="color:#3F6A8F">  ↓</div>
+      <div>③ 启动影视仓 → Toast 提示「正在搜索 流浪地球」</div>
+      <div style="color:#3F6A8F">  ↓</div>
+      <div>④ 等待 <span style="color:#FFB86B">2.2 秒</span> <span style="color:#6A7A8A">（关键，见下）</span></div>
+      <div style="color:#3F6A8F">  ↓</div>
+      <div>⑤ 发送搜索广播 → <span style="color:#8FA8C0">android.content.movie.search.Action</span></div>
+      <div style="color:#3F6A8F">  ↓</div>
+      <div>⑥ 影视仓跳到搜索结果页</div>
+      <div style="color:#3F6A8F">  ↓</div>
+      <div>⑦ 检测到窗口切换 → 350ms 后收起 HUD</div>
+    </div>
+  </div>
+
+  <h3 style="font-size:14.5px;color:#E8E8EC;margin:22px 0 10px">为什么必须等 2.2 秒</h3>
+  <p style="color:#A8A8B4;font-size:13.5px;line-height:1.9;margin:0 0 12px">
+    这是整个链路里最容易踩的坑。<strong style="color:#E8E8EC">影视仓的 SearchReceiver</strong>
+    收到广播后会执行一次内部 Activity 跳转（从首页跳到搜索页），但如果影视仓还在后台
+    （刚被拉起、界面还没出来），Android 会<strong style="color:#FFB86B">拦截「后台应用启动 Activity」</strong>——
+    结果就是广播收到了，跳转没发生，用户看到的还是首页。
+  </p>
+  <p style="color:#A8A8B4;font-size:13.5px;line-height:1.9;margin:0 0 12px">
+    所以必须等它真正到前台再发广播。<strong style="color:#E8E8EC">2200ms 是实测值</strong>：
+    冷启动到首页可交互约 1.8 秒，留 400ms 余量。
+  </p>
+
+  <h3 style="font-size:14.5px;color:#E8E8EC;margin:22px 0 10px">六种说法都能触发</h3>
+  <table>
+    <tr><th style="width:50%">你说</th><th>搜索关键词</th></tr>
+    <tr><td>看个流浪地球</td><td>流浪地球</td></tr>
+    <tr><td>看点八仙</td><td>八仙</td></tr>
+    <tr><td>想看繁花</td><td>繁花</td></tr>
+    <tr><td>搜索三体</td><td>三体</td></tr>
+    <tr><td>找一下狂飙</td><td>狂飙</td></tr>
+    <tr><td>播放庆余年</td><td>庆余年</td></tr>
+  </table>
+
+  <h3 style="font-size:14.5px;color:#E8E8EC;margin:22px 0 10px">智能分流：应用优先，影视兜底</h3>
+  <p style="color:#A8A8B4;font-size:13.5px;line-height:1.9;margin:0 0 12px">
+    说「打开云视听」时，先查已安装应用——匹配到就启动它；没匹配到才当作影视名去搜索。
+    这样不会出现「想开应用结果去搜电影」的尴尬。
+  </p>
+
   <h2>三个真实场景</h2>
   <table>
     <tr><th>场景</th><th>旧流程</th><th>新流程</th></tr>
@@ -249,21 +304,76 @@ footer{margin-top:56px;padding-top:24px;border-top:1px solid #1A1A1F;
     全部能力一览。语音指令一律「松手后执行」。
   </p>
 
-  <h3 style="font-size:14.5px;color:#E8E8EC;margin:20px 0 8px">语音指令（12 条）</h3>
+  <h3 style="font-size:14.5px;color:#E8E8EC;margin:20px 0 8px">语音指令（6 大类，30+ 种说法）</h3>
+  <p style="color:#7A7A86;font-size:12.5px;margin:0 0 12px">
+    铁律：<strong style="color:#C8C8CE">松手才执行</strong>，说话过程中只显示文字。
+  </p>
+
+  <div style="font-size:13px;color:#6FA8DC;margin:16px 0 6px;font-weight:500">① 音量控制（6 种）</div>
   <table>
-    <tr><th style="width:34%">说法示例</th><th>效果</th></tr>
-    <tr><td>音量调到 40 / 声音调整到四十</td><td>直接设到目标值</td></tr>
-    <tr><td>音量大一点 / 声音小两格</td><td>按格数增减</td></tr>
+    <tr><th style="width:42%">说法</th><th>行为</th></tr>
+    <tr><td>音量调到 40 / 声音调整到四十</td><td>直接设到目标值（中文数字自动转换）</td></tr>
+    <tr><td>音量大一点 / 声音小两格</td><td>按格数增减，自动限制在 0~max</td></tr>
     <tr><td>静音 / 别出声</td><td>静音并提示</td></tr>
     <tr><td>取消静音 / 恢复声音</td><td>恢复原音量</td></tr>
+  </table>
+
+  <div style="font-size:13px;color:#6FA8DC;margin:16px 0 6px;font-weight:500">② 应用启动（5 种前缀）</div>
+  <table>
+    <tr><th style="width:42%">说法</th><th>行为</th></tr>
     <tr><td>打开影视仓 / 启动 B 站</td><td>启动对应应用</td></tr>
-    <tr><td>看个流浪地球 / 想看八仙</td><td>打开影视仓并搜索</td></tr>
-    <tr><td>返回 / 后退</td><td>执行返回</td></tr>
-    <tr><td>主页 / 桌面 / 主界面</td><td>回桌面</td></tr>
-    <tr><td>多任务 / 最近</td><td>打开最近任务</td></tr>
+    <tr><td>进入设置 / 运行夸克</td><td>支持模糊匹配应用名</td></tr>
+    <tr><td>播放爱奇艺</td><td>同「打开」</td></tr>
+  </table>
+
+  <div style="font-size:13px;color:#6FA8DC;margin:16px 0 6px;font-weight:500">③ 影视搜索（6 种前缀）</div>
+  <table>
+    <tr><th style="width:42%">说法</th><th>行为</th></tr>
+    <tr><td>看个流浪地球 / 看点八仙</td><td>启动影视仓并搜索关键词</td></tr>
+    <tr><td>想看繁花 / 要看庆余年</td><td>同上</td></tr>
+    <tr><td>搜索三体 / 找一下狂飙</td><td>同上</td></tr>
+  </table>
+
+  <div style="font-size:13px;color:#6FA8DC;margin:16px 0 6px;font-weight:500">④ 导航控制（4 条）</div>
+  <table>
+    <tr><th style="width:42%">说法</th><th>行为</th></tr>
+    <tr><td>返回 / 后退 / 回去</td><td>执行返回</td></tr>
+    <tr><td>主页 / 桌面 / 主界面 / 回桌面</td><td>回系统桌面</td></tr>
+    <tr><td>多任务 / 最近 / 最近任务</td><td>打开最近任务</td></tr>
+    <tr><td>通知栏</td><td>下拉通知面板</td></tr>
+  </table>
+
+  <div style="font-size:13px;color:#6FA8DC;margin:16px 0 6px;font-weight:500">⑤ 系统操作（4 条）</div>
+  <table>
+    <tr><th style="width:42%">说法</th><th>行为</th></tr>
     <tr><td>打开设置</td><td>跳转系统设置</td></tr>
-    <tr><td>卸载 XX / 删除 XX</td><td>跳到卸载确认页</td></tr>
+    <tr><td>卸载 XX / 删除 XX / 卸掉 XX</td><td>弹出系统卸载确认页（不静默删除）</td></tr>
     <tr><td>投屏 / 屏幕镜像</td><td>打开 Miracast 接收端</td></tr>
+    <tr><td>AirPlay</td><td>打开 AirPlay 接收端</td></tr>
+  </table>
+
+  <div style="font-size:13px;color:#6FA8DC;margin:16px 0 6px;font-weight:500">⑥ 播放控制</div>
+  <table>
+    <tr><th style="width:42%">说法</th><th>行为</th></tr>
+    <tr><td>暂停 / 停一下</td><td>发送媒体暂停键</td></tr>
+    <tr><td>继续播放 / 播放</td><td>发送媒体播放键</td></tr>
+    <tr><td>快进 / 下一集</td><td>发送媒体下一首键</td></tr>
+  </table>
+
+  <div style="font-size:13px;color:#6FA8DC;margin:20px 0 6px;font-weight:500">匹配优先级</div>
+  <p style="color:#A8A8B4;font-size:13px;line-height:1.85;margin:0 0 12px">
+    音量 → 导航 → 系统 → 播放控制 → 应用与影视。命中就返回，不会重复执行。
+    音量排第一是因为「声音大点」既像播放控制又像音量，优先当音量更符合直觉。
+  </p>
+
+  <div style="font-size:13px;color:#6FA8DC;margin:20px 0 6px;font-weight:500">容错设计</div>
+  <table>
+    <tr><th style="width:42%">场景</th><th>处理</th></tr>
+    <tr><td>识别不完整（「看个流浪」）</td><td>照样搜，影视仓本身有模糊搜索</td></tr>
+    <tr><td>说错了应用名</td><td>模糊匹配 → 失败提示「没有找到 XX」</td></tr>
+    <tr><td>说了但没匹配任何指令</td><td>文本填进输入框，当输入法用</td></tr>
+    <tr><td>识别超时</td><td>4 秒后收起 HUD，不报错</td></tr>
+    <tr><td>重复说同一句</td><td>前一次还在执行时忽略后一次</td></tr>
   </table>
 
   <h3 style="font-size:14.5px;color:#E8E8EC;margin:24px 0 8px">遥控器按键（5 个）</h3>
