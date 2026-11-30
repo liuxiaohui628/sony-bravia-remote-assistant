@@ -11,9 +11,10 @@
 | 操作 | 行为 |
 |---|---|
 | 按住 | 立即开始录音，200ms 后显示 HUD |
-| 松手（已有文本） | 立刻用已有文本匹配指令并执行，不等最终结果 |
-| 松手（无文本） | 保持 HUD 短暂可见，等最终结果 |
-| 松手后 1.2 秒 | 无论回调正常与否，强制收起 HUD |
+| 松手（已有文本） | 用已有文本匹配指令并执行 |
+| 松手（无文本） | 保持 HUD 可见，等引擎返回最终结果 |
+| 执行完成 | **按动作类型延时收起**（见下表），不再固定 1.2 秒 |
+| 8 秒兜底 | 极端情况下的最后防线，防止 HUD 永久停留 |
 
 **HUD 表现**：
 
@@ -131,3 +132,152 @@
 | HUD 兜底 | 松手后 1.2 秒强制收起 |
 | 倒计时锁 | 长按期间忽略其他按键，防重复触发 |
 | 前台判断 | 已在目标应用内不重复启动 |
+
+
+---
+
+## 五、语音交互的完整时序（2026-11-30 重做）
+
+这一节记录 HUD 从出现到消失的完整设计，以及踩过的坑。
+
+### 5.1 时序图
+
+```
+按住语音键
+  │
+  ├─ 0ms      开始录音
+  ├─ 200ms    HUD 淡入（文字胶囊 + 麦克风 + 声波柱 + 光晕）
+  │
+  │  ── 说话中 ──
+  │            · 识别文本实时滚动（partial results，节流 120ms）
+  │            · 声波柱随识别进度跳动
+  │            · 【关键】任何动作都不执行，只显示文字
+  │
+松手
+  │
+  ├─ 0ms      声波柱开始向中间收拢归零（约 400ms 完成）
+  ├─ 0ms      停止录音，keyReleased = true（此后的结果才允许执行）
+  ├─ 麦克风    变成转圈的加载态
+  │
+  ├─ 引擎返回最终结果
+  ├─ 执行动作（音量 / 打开应用 / 其他）
+  │
+  └─ 动作完成后按类型延时收起 HUD
+```
+
+### 5.2 收起延时的分级
+
+之前的实现对所有动作统一 500ms，导致"应用还没打开，HUD 就没了"。现在按动作类型区分：
+
+| 动作类型 | 延时 | 理由 |
+|---|---|---|
+| 音量调节 | 500ms | 音量条变化快，留半秒让人看到 |
+| 打开应用 | 3 秒兜底，正常由窗口事件提前收 | 冷启动要 1-3 秒 |
+| 其他（跳转设置等） | 1200ms | 给系统页面切换留时间 |
+
+**打开应用的更优解**：监听 `TYPE_WINDOW_STATE_CHANGED` 事件，等目标应用的包名真的出现在前台，再等 350ms 收起。实测影视仓启动后 296ms 就能检测到，比固定 3 秒准确得多。
+
+### 5.3 三个必须避开的坑
+
+**① 静音检测不能设太短**
+
+```java
+EXTRA_SPEECH_INPUT_COMPLETE_SILENCE_LENGTH_MILLIS = 800   // 错
+EXTRA_SPEECH_INPUT_COMPLETE_SILENCE_LENGTH_MILLIS = 1500  // 对
+```
+
+设成 800ms 时，说话中间的停顿会被判定为"说完了"，导致用户还没说完动作就执行了。
+
+**② 必须检查「是否已松手」**
+
+```java
+if (!keyReleased) {
+    setVoiceText(best);   // 只显示
+    return;               // 不执行
+}
+```
+
+引擎可能在按键还按着的时候就返回最终结果（尤其网络快的时候）。不检查就会"没松手就执行"。
+
+**③ 不要再加「边说边执行」**
+
+曾经尝试在 partial 阶段检测到完整指令就立即执行（为了快），结果用户说到一半、动作已经执行了。现在严格只在松手后执行。
+
+### 5.4 系统键保护
+
+`AccessibilityService` 的 `onKeyEvent` 在**最开头**必须放行系统键，否则会把电源键、音量键吞掉：
+
+```java
+switch (code) {
+    case KeyEvent.KEYCODE_POWER:
+    case KeyEvent.KEYCODE_VOLUME_UP:
+    case KeyEvent.KEYCODE_VOLUME_DOWN:
+    case KeyEvent.KEYCODE_VOLUME_MUTE:
+    case KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE:
+    case KeyEvent.KEYCODE_SLEEP:
+    case KeyEvent.KEYCODE_WAKEUP:
+        return false;
+    default:
+        break;
+}
+```
+
+**踩坑记录**：曾经忘了加这个白名单，导致电源键完全失效（按了没反应），只能长按才能弹关机菜单。
+
+### 5.5 音量键长按的硬件限制
+
+这是本项目最大的一个"无解"结论，记录在此避免后来者走弯路。
+
+**现象**：长按音量加/减，音量只变化一格。
+
+**排查过程**：
+
+1. 怀疑我们的无障碍拦截了 → 关闭 `canRequestFilterKeyEvents` → 音量长按恢复正常 ✅ 但语音/电视/视频键全部失效 ❌
+2. 用 `getevent` 抓遥控器原始事件：
+
+```
+EV_KEY  KEY_VOLUMEUP  DOWN
+EV_SYN  SYN_REPORT
+EV_KEY  KEY_VOLUMEUP  UP
+EV_SYN  SYN_REPORT
+```
+
+**长按 3 秒，硬件只发了一次 DOWN 和一次 UP，没有任何 repeat 事件。**
+
+3. 对比 `input keyevent --longpress 24`（软件注入）：音量从 32 连续跳到 34，说明系统层面是支持长按的。
+
+**结论**：
+
+| 层面 | 状态 |
+|---|---|
+| 遥控器硬件 | 不发 repeat（索尼蓝牙遥控为省电的设计） |
+| 无障碍服务 | 收不到音量键（Android 把 VOLUME 排除在 filter 之外） |
+| 软件注入 | 正常（能连加） |
+
+两条路都堵死，**软件层面无法实现音量长按连发**。
+
+**替代方案**：手机网页端加了音量按钮，支持长按连发（120ms 一格），比找遥控器还方便。
+
+### 5.6 调试入口
+
+为了方便验证（不用每次都说真话），服务里内置了几个广播指令：
+
+```bash
+# 显示 HUD
+adb shell am broadcast -n com.wb.keyprobe/.CmdReceiver \
+  -a com.wb.keyprobe.TEST_CMD --es cmd "__hud__测试文字"
+
+# 模拟完整语音流程（说话 → 800ms 后松手 → 执行 → 按类型延时收起）
+adb shell am broadcast -n com.wb.keyprobe/.CmdReceiver \
+  -a com.wb.keyprobe.TEST_CMD --es cmd "__voiceas__" --es text "打开影视仓"
+
+# 显示二维码
+adb shell am broadcast -n com.wb.keyprobe/.CmdReceiver \
+  -a com.wb.keyprobe.TEST_CMD --es cmd "__qr__"
+
+# 隐藏 HUD
+adb shell am broadcast -n com.wb.keyprobe/.CmdReceiver \
+  -a com.wb.keyprobe.TEST_CMD --es cmd "__hudhide__"
+```
+
+注意：**广播注入的按键/指令不经过无障碍服务**，所以不能用它测试物理按键的拦截逻辑。
